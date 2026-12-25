@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stockLead</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header>
+  <div class="bar">
+    <h1><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 23 12 15l5 5 6-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="7.5" r="3.6" class="lead"/></svg>stockLead</h1>
+    <nav aria-label="Pages">
+      <a href="#overnight">Overnight list</a>
+      <a href="#feed">Live feed</a>
+      <a href="#paper">Paper trades</a>
+      <a href="#shares">My shares <span id="alerts" class="badge" hidden></span></a>
+      <a href="#market">Market</a>
+      <a href="#health">Recorder</a>
+      <a href="#history">History</a>
+    </nav>
+    <button id="update" type="button">New update</button>
+    <a id="recorder" class="state" href="#health" role="status"></a>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <p id="problem" class="notice bad" role="alert" hidden></p>
+  <div id="updated" class="notice" role="status" hidden></div>
+
+  <section id="overnight" hidden>
+    <div class="heading">
+      <h2 id="overnight-title">Overnight list</h2>
+      <div class="tools">
+        <label><span class="hide">Find a company in this list</span><input id="find" type="search" placeholder="Find a company" autocomplete="off"></label>
+      </div>
+    </div>
+    <div id="overnight-body"><p class="quiet">Loading…</p></div>
+  </section>
+
+  <section id="feed" hidden>
+    <div class="heading"><h2>Live feed</h2></div>
+    <form id="filters" class="filters">
+      <fieldset id="topics" class="pills"><legend class="hide">Topic</legend>
+        <label><input type="radio" name="topic" value="" checked><span>Everything</span></label>
+      </fieldset>
+      <div class="fields">
+        <label>Company <input name="company" type="search" list="companies" placeholder="Name or symbol" autocomplete="off"></label>
+        <label>Event <select name="event"><option value="">Any</option><option value="bad">All bad news</option><option value="good">All good news</option></select></label>
+        <label>From <select name="kind"><option value="">Filings and news</option><option value="filing">Filings only</option><option value="news">News only</option></select></label>
+        <label>Period <select name="days"><option value="1">Today</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option></select></label>
+        <label class="check"><input name="routine" type="checkbox" value="1"> Show routine items</label>
+        <button id="clear" type="reset" hidden>Clear filters</button>
+      </div>
+    </form>
+    <div id="feed-body"><p class="quiet">Loading…</p></div>
+  </section>
+
+  <section id="paper" hidden><div class="heading"><h2>Paper trades</h2></div><div id="paper-body"><p class="quiet">Loading…</p></div></section>
+
+  <section id="shares" hidden>
+    <div class="heading"><h2>My shares</h2></div>
+    <p class="quiet">Add the shares you own. Bad news about one shows here first, and the recorder sends an alert. The list stays on this PC.</p>
+    <form id="add-share" class="fields">
+      <label>Add a share <input name="symbol" type="search" list="companies" placeholder="Start typing a name or symbol" autocomplete="off" required></label>
+      <button type="submit">Add</button>
+    </form>
+    <p id="share-problem" class="notice bad" role="alert" hidden></p>
+    <div id="shares-body"><p class="quiet">Loading…</p></div>
+  </section>
+
+  <section id="market" hidden><div class="heading"><h2>Market</h2></div><div id="market-body"><p class="quiet">Loading…</p></div></section>
+  <section id="health" hidden><div class="heading"><h2>Recorder</h2></div><div id="health-body"><p class="quiet">Loading…</p></div></section>
+  <section id="history" hidden>
+    <div class="heading">
+      <h2 id="history-title">History</h2>
+      <div class="tools"><label id="find-old-box"><span class="hide">Find a company in this version</span><input id="find-old" type="search" placeholder="Find a company" autocomplete="off"></label></div>
+    </div>
+    <div id="history-body"><p class="quiet">Loading…</p></div>
+  </section>
+  <datalist id="companies"></datalist>
+</main>
+<footer>This page cannot place orders. Actions come from simple rules and word matching, not from live prices, so open the source before acting on one.</footer>
+</body>
+</html>

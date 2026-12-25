@@ -1,0 +1,194 @@
+# Event types. A headline must match every pattern in "must" and none in "skip". "query" finds past stories for the research.
+# "filing" does the same for the text of a company's filing. "warn" marks bad news about one company that is shown as "don't buy".
+# "filed = false" marks events that companies do not report themselves, so they get no "rumour or confirmed" label.
+# "history" is what research/study.py measured on 24 Dec 2026: returns over the Nifty 500, after 0.4% costs, for shares that
+# fell 3% or more (bad news) or for every story (good news). Update it when the study is run again.
+# "also" and "skip_live" refine what is recognised in today's news. The study did not use them.
+# side = "dip": bad news, test buying after the fall.   side = "pop": good news, test buying after the story.
+first_day = "2019-01-01"
+
+[[patterns]]
+name = "raid"
+side = "dip"
+idea = "Tax, ED or CBI raids cause a panic that reverses"
+label = "raid"
+history = "Does not bounce back quickly. 46% were at the old price again within 20 trading days, against 64% after ordinary falls. Buying the next morning lost 1.1% in 5 days and 4.2% in 20 (32 cases)."
+months = 1
+query = '("income tax" OR ED OR CBI) (raid OR raids OR searches OR survey) shares'
+second_query = '("I-T department" OR "income tax department" OR "enforcement directorate") (conducts OR raids OR searches OR survey) (Ltd OR company OR group) offices premises stock'
+must = ['\b(raids?|raided|search(es|ed)?|surveys?)\b', '\b(income[- ]tax|i-?t|tax|ed|enforcement directorate|cbi|dggi)\b']
+# Also skipped: banks named as the victim of a fraud, "ITC" meaning input tax credit, finished searches and denied rumours.
+# These rules were chosen from the headlines alone, before seeing any returns.
+skip = ['\b(rebound|recover|bounce)', '\b(input tax credit|itc (fraud|scam)|bogus itc|defraud\w*|cheated|bank fraud|fraud case|fraud probe|fraud investigation|scam|irctc case|staff|arms licence|gland chemicals)\b', 'idfc first bank', '\bin (yes|uco|sbi|pnb) bank\b']
+also = ['\b(enforcement directorate|ed|cbi|income[- ]tax|i-?t)\b.{0,12}\b(rumou?rs?|summons|action|probe)\b']
+skip_in_study = ['\b(conclude[sd]?|complete[sd]?|rumou?rs?|den(y|ies|ied))\b']  # live, these still matter
+warn = true
+filing = ['\b(search(es)?|survey|raid(s|ed)?)\b[^.]{0,140}\b(directorate of enforcement|enforcement directorate|income[- ]tax|cbi|central bureau|gst|dggi)\b|\b(directorate of enforcement|enforcement directorate|income[- ]tax|cbi|dggi)\b[^.]{0,60}\b(search(es)?|survey|raid(s|ed)?)\b']
+admits = '\b(search|survey)(es|s)?( operations?| proceedings?)?( was| were| has been| have been| being)? (conducted|carried out|initiated)[^.]{0,120}\b(of|at|on) (the |its |our )?(registered|company|premises|offices?)'
+
+[[patterns]]
+name = "regulator"
+side = "dip"
+idea = "SEBI or RBI action causes an overreaction"
+label = "SEBI/RBI action"
+history = "Kept falling. Buying the next morning lost 4.7% in 5 days (55 cases). Long scandals cause much of that; single-story cases lost 1.5%."
+months = 3
+query = '(SEBI OR RBI) (order OR bars OR bans OR penalty OR restricts OR probe) company shares fall'
+must = ['\b(sebi|rbi)\b', '\b(orders?|bars?|bans?|penalt|fine[sd]?|restrict|probe|show[- ]cause|curbs?|action)']
+skip = ['\b(rebound|recover|bounce|relief|clean chit)']
+also = ['\b(sebi|rbi)\b.*\b(questions?|oust|warns?|warning|warned|pulls? up|raps?|notice|imposes?)\b']
+warn = true
+filing = ['\b(sebi|securities and exchange board of india|rbi|reserve bank of india)\b[^.]{0,160}\b(penalt\w+|warning|show[- ]cause|adjudicat\w+|directions?|violations?|settlement order|order (dated|passed|issued))\b|\b(penalt\w+|warning|show[- ]cause|adjudicat\w+|order (dated|passed|issued)|fine)\b[^.]{0,100}\b(sebi|securities and exchange board of india|rbi|reserve bank of india)\b']
+
+[[patterns]]
+name = "usfda"
+side = "dip"
+idea = "US drug inspections cause a fall that reverses"
+label = "US FDA"
+history = "No bounce worth buying. Lost 1.0% the next day and 2.7% in 20 days (28 cases). Three in four of these stories caused no 3% fall at all."
+months = 3
+query = 'USFDA ("warning letter" OR observations OR "Form 483" OR "import alert") shares'
+must = ['\b(us ?fda|fda)\b', '\b(warning letter|observations?|form[- ]483|import alert|oai)\b']
+skip = ['\b(rebound|recover|zero observations?|no observations?|nil observations?|clears?|eir)\b']
+warn = true
+filing = ['\b(us ?fda|food and drug administration)\b', '\b(observations?|form[- ]483|warning letter|import alert|oai)\b']
+
+[[patterns]]
+name = "resignation"
+side = "dip"
+idea = "A chief executive, finance chief or auditor leaves and the stock overreacts"
+label = "top exit"
+history = "The worst fall to buy. 25% were at the old price again within 20 trading days, against 62% after ordinary falls. Lost 4.3% in 5 days (52 cases)."
+months = 3
+query = '(CEO OR MD OR CFO OR auditor) (resigns OR quits OR "steps down") shares fall'
+must = ['\b(resign|quits?|steps? down|exits?)', '\b(ceo|md|cfo|managing director|chief|auditor|chairman)\b']
+skip = []
+warn = true
+filing = ['\b(resign\w*|step(s|ped|ping)? down|relinquish\w*)\b', '\b(chief executive|chief financial|managing director|ceo|cfo|statutory auditors?)\b']
+
+[[patterns]]
+name = "accident"
+side = "dip"
+idea = "A fire or explosion causes a short fall"
+label = "fire/blast"
+history = "Drifted lower. Lost 1.5% in 5 days and 6.8% in 20 (17 cases, so a rough guide)."
+months = 3
+query = '(fire OR explosion OR blast) plant company shares'
+must = ['\b(fire|explosion|blast)\b', '\b(plant|factory|unit|facility|refinery|shares?|stock)\b']
+skip = ['\bon fire\b', '\bfires?d\b', '\bfire (sale|safety|fighting)\b']
+warn = true
+filing = ['\b(fire|explosion|blast)\b[^.]{0,90}\b(plant|factory|unit|facility|premises|warehouse|godown|site)\b|\bincident of (fire|explosion)\b|\bfire (incident|accident|broke)\b']
+
+[[patterns]]
+name = "tax_demand"
+side = "dip"
+idea = "Tax or GST demand notices cause a small fall that reverses"
+label = "tax demand"
+history = "Usually ignored by the market: 14% of these stories caused a 3% fall. No clear bounce after those (26 cases)."
+months = 3
+query = '(GST OR tax) (demand OR notice OR "show cause") crore shares'
+must = ['\b(gst|tax)\b', '\b(demand|notice|show[- ]cause)\b']
+skip = []
+filing = ['(?<!excluding )(?<!plus )(?<!applicable )\b(gst|cgst|state tax|goods (and|&) services? tax|income[- ]tax|customs|excise|service tax|itat)\b', '\b(demand|penalt\w+|show[- ]cause|assessment order|adjudication order|orders? (dated|passed|issued|under|on|from)|(gst|tax) orders?|appeals?)\b', '^(?![\s\S]*\b(purchase|work|service|supply) orders?\b)']  # not an order whose value "includes GST"
+
+[[patterns]]
+name = "cyberattack"
+side = "dip"
+idea = "A cyberattack on the company causes a fall that reverses"
+label = "cyberattack"
+history = "Too few cases to judge (11 falls of 3% or more)."
+months = 3
+query = '("cyber attack" OR cyberattack OR ransomware OR "data breach") India company shares'
+must = ['\b(cyber ?-?(attack|incident|security incident)|ransomware|data (breach|leak)|hack)']
+skip = ['\bto benefit\b']
+also = ['\bcyber ?-?security (alert|breach|event)\b']
+warn = true
+filing = ['\b(cyber[- ]?(security )?(attack|incident|event|breach)s?|ransomware|data breach|unauthori[sz]ed access)\b']
+
+[[patterns]]
+name = "fraud_claim"
+side = "dip"
+idea = "Short-seller or whistleblower claims cause an overreaction"
+label = "fraud claim"
+history = "Too few cases to judge (10 falls of 3% or more)."
+months = 3
+query = '("short seller" OR whistleblower OR "fraud allegations" OR "accounting irregularities") India shares'
+must = ['\b(short[- ]seller|whistle ?-?blower|fraud|irregularit|allegations?|hindenburg|viceroy)']
+skip = ['\b(rebound|recover)']
+skip_live = ['\b(fraud (risks?|detection|prevention|awareness|losses)|cyber ?-?frauds?|frauds? (rise|rising)|to (curb|fight|prevent|detect))\b']
+warn = true
+
+[[patterns]]
+name = "block_deal"
+side = "dip"
+idea = "A large holder sells and the price dips, then recovers"
+label = "stake sale"
+history = "No quick bounce. 45% were at the old price again within 20 trading days, against 66% after ordinary falls. Lost 1.4% in 5 days (140 cases)."
+months = 3
+query = '("block deal" OR "stake sale" OR OFS) shares fall'
+must = ['\b(block deals?|stake sale|sells? stake|offload|ofs|offer for sale)\b']
+skip = []
+filed = false
+warn = true
+
+[[patterns]]
+name = "downgrade"
+side = "dip"
+idea = "A broker downgrade causes an overreaction"
+label = "downgrade"
+history = "Nothing special: lost 0.8% in 5 days, about the same as after any fall (49 cases)."
+months = 3
+query = '(downgrade OR downgrades OR downgraded) shares fall brokerage India'
+must = ['\bdowngrad']
+skip = []
+filed = false
+
+[[patterns]]
+name = "order_win"
+side = "pop"
+idea = "Order wins keep rising after the news"
+label = "order win"
+history = "Too late by the next morning. The share rose 1.6% on the news day, then buyers lost 0.8% in 5 days (476 cases)."
+months = 2
+query = '(bags OR wins OR secures) order crore shares'
+must = ['\b(bags?|bagged|wins?|won|secures?|secured|receives?)\b', '\b(orders?|contracts?|projects?|loa|loi)\b']
+also = ['\b(securing|bagging|winning|receiving|receipt of)\b.{0,40}\b(orders?|contracts?|loa)\b']
+skip_live = ['\b(gst|tax|customs|excise|court|tribunal|nclt|nclat|penalt\w+|demand|show[- ]cause|appeals?|appellate|sebi|rbi|arbitra\w+|adjudicat\w+|commissioner)\b']  # "receives GST order" is not a sale
+skip = []
+filing = ['^(update-)?bagging']
+
+[[patterns]]
+name = "buyback"
+side = "pop"
+idea = "Buybacks keep rising after the news"
+label = "buyback"
+history = "Too late by the next morning. The share rose 2.2% on the news day, then buyers lost 1.1% in 5 days (48 cases)."
+months = 3
+query = '(buyback OR "buy back") board shares announces'
+must = ['\bbuy ?-?back']
+skip = ['\b(record date|last day|closes|ex-)']
+filing = ['^[^|]*\bbuy ?-?back\b|\bbuy ?-?back of\b']
+
+[[patterns]]
+name = "bonus_split"
+side = "pop"
+idea = "Bonus issues and stock splits keep rising after the news"
+label = "bonus/split"
+history = "Too late by the next morning. The share rose 1.7% on the news day, then buyers lost 2.2% in 5 days (112 cases)."
+months = 3
+query = '("bonus issue" OR "bonus shares" OR "stock split") board announces shares'
+must = ['\b(bonus|split)\b']
+skip = ['\b(record date|ex-bonus|ex-split|ex-date)\b']
+filing = ['^[^|]*\b(bonus|split|sub-?division)\b|\b(bonus issue|issue of bonus|stock split|sub-?division of)\b']
+
+[[patterns]]
+name = "upgrade"
+side = "pop"
+idea = "Broker upgrades keep rising after the news"
+label = "upgrade"
+history = "Too late by the next morning. The share rose 1.9% on the news day, then buyers lost 0.7% in 5 days (83 cases)."
+months = 3
+query = '(upgrade OR upgrades OR upgraded) shares brokerage target India'
+must = ['\bupgrad']
+skip = []
+filed = false

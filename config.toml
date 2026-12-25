@@ -1,0 +1,258 @@
+[http]
+user_agent = "stocklead-feed-reader/0.1"
+timeout_seconds = 20
+
+[nse]
+url = "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"
+market_interval_seconds = 60
+quiet_interval_seconds = 300
+
+[news]
+interval_seconds = 180
+search_interval_seconds = 600
+# Google refuses searches that come too often or all at once (seen on 24 Dec 2026, even with one round every 5 minutes).
+seconds_between_searches = 2
+search_fresh_seconds = 120  # "New update" does not repeat a search made less than this long ago
+
+[news.feeds]
+economic_times = "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"
+mint = "https://www.livemint.com/rss/markets"
+business_standard = "https://www.business-standard.com/rss/markets-106.rss"
+businessline = "https://www.thehindubusinessline.com/markets/stock-markets/feeder/default.rss"
+et_markets = "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms"
+mint_companies = "https://www.livemint.com/rss/companies"
+business_standard_companies = "https://www.business-standard.com/rss/companies-101.rss"
+cnbctv18 = "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/market.xml"
+hacker_news_security = "https://feeds.feedburner.com/TheHackersNews"
+bleepingcomputer = "https://www.bleepingcomputer.com/feed/"
+techcrunch_ai = "https://techcrunch.com/category/artificial-intelligence/feed/"
+
+# Google News searches, written as you would type them. These cover hundreds of portals.
+# "when:1d" means the last day. Add a line here to follow anything new.
+[news.searches]
+google_order_wins = '"order worth" crore when:1d'
+google_adani = 'Adani (shares OR probe OR SEBI OR indictment OR "short seller") when:1d'
+google_raids = '(ED OR CBI OR "income tax" OR SEBI) (raid OR raids OR searches OR probe) company shares when:1d'
+google_short_sellers = '("short seller" OR "short-seller") India shares when:2d'
+google_crashes = 'India shares (crash OR plunge OR "lower circuit") when:1d'
+google_cyber_india = 'India company ("cyber attack" OR cyberattack OR ransomware OR "data breach") when:1d'
+google_ai_india = 'India shares (AI OR "data centre") (deal OR order OR partnership) when:1d'
+
+[news.tags]
+# Words that cannot identify a company by themselves. "Data Patterns" still matches; "Data" alone does not.
+ordinary_words = [
+    "bse", "nse", "mcx", "idea", "fact", "ace", "star", "india", "indian", "global", "general", "stock", "united", "bank", "central", "state",
+    "aadhar", "acme", "action", "aether", "ajanta", "all", "amber", "anant", "angel", "anthem", "anupam", "ashok", "atul", "avenue", "axis",
+    "capri", "chennai", "choice", "city", "coal", "coast", "cochin", "computer", "container", "craftsman", "cupid", "data", "east", "endurance", "engineers",
+    "fertilizers", "five", "force", "fractal", "garden", "graphite", "great", "home", "info", "intellect", "jammu", "kalyan", "karur", "lemon",
+    "life", "mangalore", "mankind", "motilal", "multi", "narayana", "navin", "nippon", "north", "one", "oracle", "page", "persistent", "pine",
+    "poly", "power", "prestige", "rail", "rainbow", "ramkrishna", "sarda", "signature", "solar", "south", "sterlite", "sumitomo", "swan", "tech",
+    "techno", "time", "transformers", "tube", "union", "urban", "varun", "vijaya", "vodafone", "west",
+    "andhra", "assam", "bangalore", "bengal", "bihar", "bombay", "delhi", "goa", "gujarat", "hyderabad", "karnataka", "kerala", "kolkata",
+    "madhya", "madras", "maharashtra", "mumbai", "mysore", "nadu", "orissa", "pradesh", "punjab", "rajasthan", "tamil", "uttar",
+]
+
+# Brokers are often quoted about other companies, so they count only in headlines like "Nuvama shares fall".
+broker_symbols = ["MOTILALOFS", "NUVAMA", "ANGELONE", "JMFINANCIL", "IIFLCAPS", "EMKAY", "GEOJITFSL", "5PAISA", "ANANDRATHI", "ARSSBL", "SHAREINDIA", "PRUDENT", "CHOICEIN"]
+
+# What a headline suggests. "after_*" means the price had already moved when it was written.
+[news.tags.tones]
+bad_event = ["raids?", "raided", "probes?", "probed", "fraud", "scam", "arrest(?:s|ed)?", "short[- ]sellers?", "indict(?:s|ed|ment)", "brib(?:e|es|ery)", "money laundering", "default(?:s|ed)?", "insolvency", "bankruptcy", "ransomware", "cyber[- ]?attacks?", "data breach(?:es)?", "hacked", "penalty", "penalties", "show[- ]cause", "bans?", "banned", "recalls?", "quits?", "resigns?", "downgrades?", "downgraded", "lawsuit", "sued", "searches at", "suspends?", "suspended", "whistleblower", "cuts? (?:\\w+ ){0,2}(?:outlook|guidance|forecast)", "explosion", "fire at"]
+good_event = ["bags?", "bagged", "wins?", "won", "secures?", "secured", "receives? (?:\\w+ ){0,3}orders?", "orders? worth", "acquires?", "to acquire", "buy ?back", "bonus issue", "approval", "nod", "partnership", "partners with", "signs? (?:\\w+ ){0,2}(?:deal|pact|mou|agreement|contract)", "to benefit", "beneficiar(?:y|ies)", "upgrades?", "upgraded", "raises? (?:\\w+ ){0,2}(?:outlook|guidance|forecast)", "clean chit"]
+after_fall = ["crash(?:es|ed)?", "plunges?", "plunged", "tumbles?", "tumbled", "slumps?", "slumped", "sinks?", "slides?", "slips?", "falls?", "fell", "drops?", "tanks?", "tanked", "lower circuit", "bloodbath", "52-week lows?"]
+after_rise = ["surges?", "surged", "soars?", "soared", "jumps?", "jumped", "rall(?:y|ies|ied)", "zooms?", "zoomed", "climbs?", "rises?", "gains?", "upper circuit", "touches roof", "skyrockets?", "rockets?", "on fire"]
+
+# Short forms used in headlines that differ from the official name.
+[news.tags.short_names]
+BEL = "BEL"
+HPCL = "HINDPETRO"
+IOC = "IOC"
+SBI = "SBIN"
+"SBI Life" = "SBILIFE"
+"SBI Cards" = "SBICARD"
+"Indian Bank" = "INDIANB"
+Paytm = "PAYTM"
+MobiKwik = "MOBIKWIK"
+Mobikwik = "MOBIKWIK"
+Policybazaar = "POLICYBZR"
+Nykaa = "NYKAA"
+HCLTech = "HCLTECH"
+TechM = "TECHM"
+TechD = "TECHD"
+Zee = "ZEEL"
+RIL = "RELIANCE"
+"L&T" = "LT"
+"M&M" = "M&M"
+HUL = "HINDUNILVR"
+GMDC = "GMDCLTD"
+NALCO = "NATIONALUM"
+OYO = "PRISMOYO"
+Airtel = "BHARTIARTL"
+"Dr Reddy's" = "DRREDDY"
+"IndiGo" = "INDIGO"
+
+# Business groups: news about the name can move every listed company in the group.
+[[news.tags.groups]]
+name = "Adani"
+match = ["adani", "adanis"]
+symbols = ["ADANIENT", "ADANIPORTS", "ADANIPOWER", "ADANIGREEN", "ADANIENSOL", "ATGL", "AMBUJACEM", "ACC", "NDTV"]
+
+# Themes. "symbols" are stocks that news on the theme might move. This is a starting list, not advice: edit it freely.
+[[news.tags.themes]]
+name = "cybersecurity"
+match = ["cyber[- ]?attacks?", "cyber[- ]?security", "ransomware", "data breach(?:es)?", "hack(?:ed|ers?|ing)", "zero[- ]day", "malware", "vulnerabilit(?:y|ies)"]
+symbols = ["QUICKHEAL", "TAC", "TECHD", "EMUDHRA"]
+
+[[news.tags.themes]]
+name = "ai"
+match = ["ai", "artificial intelligence", "data cent(?:re|er)s?", "gpus?", "nvidia", "openai", "anthropic"]
+symbols = ["NETWEB", "E2E", "ANANTRAJ", "BBOX"]
+
+[overnight]
+ready_at = "08:30"
+tax_demand_crore = 100  # smaller tax and GST demands go under "other": the study found the market ignores most of them
+max_companies_in_headline = 3  # a headline naming more is a round-up, not news about one of them
+# Paperwork filed under a vague heading. Checked against the heading, summary and subject line.
+routine_filings = [
+    "prohibition of insider trading", "\\bpit\\b", "regulation 7 ?\\(2\\)", "regulation (?:29|31|57|50|74|76)\\b", "esg rating", "takeover regulations",
+    "commercial papers?", "interest payment", "payment of interest", "credit (?:confirmation|intimation)", "iepf|investor education", "voting results?", "scrutini[sz]er",
+    "postal ballot", "\\bagm\\b|\\begm\\b|general meeting", "fine levied|fine notice|comments? on fine", "loss of (?:share )?certificate", "duplicate (?:share )?certificate",
+    "stock options?|grant of options", "transfer of (?:equity )?shares to", "allotment of (?:equity shares|long term|non-?convertible|ncds?|debentures?)", "store opening",
+    "analyst|investor (?:meet|presentation|call)", "re-?classification", "corrigendum", "newspaper", "related party", "certificate under", "clarification on (?:increase in |significant )?(?:volume|price)",
+    "increase in (?:the )?volume", "movement in price has been observed", "sought clarification", "\\| (?:allotment|issuance) of securities \\|", "opening of (?:new|\\w+) retail store", "compliance officer", "investor relations", "special window", "recognition|award(?:ed)? (?:for|by) .*(?:summit|magazine)", "record date", "promoter group",
+]
+# Headlines that are opinion, lists or listings rather than news about the company.
+skip_headlines = [
+    "price targets?", "target price", "share price target", "stocks? to (?:buy|watch|sell)", "stocks? in focus today", "stock(?:'s)? picks?", "top picks?", "broker(?:'|’)?s call", "trading guide",
+    "technical", "crossover", "marubozu", "vwap", "\\brsi\\b", "\\bema\\b", "52-week", "initiates?", "\\d+% upside", "upside potential", "should (?:you|investors)", "buy,? sell or", "buy more or", "do you own",
+    "\\(buy\\)|: buy$", "\\bipo\\b", "lists? at", "debut", "listing (?:gains?|day|pop)", "best \\w+ stock", "stocks highlights?|market highlights", "dividend", "market cap", "simply wall st", "golden cross",
+    "what experts", "attractive at", "bullish on", "expects? limited", "rewind 20", "shares? surges? \\d", "among \\d+ stocks", "days? moving",
+]
+
+[actions]
+# What each row tells you to do. A "potential buy" is good news that a company filing confirms, from an order of at least
+# [important] order_crore or a Nifty 500 company, with no price move reported yet.
+act_within_minutes = 60  # after this long the news counts as too late to act on
+# Follow-up paperwork for news that was announced earlier. Never a potential buy.
+paperwork = ["certified (?:true )?cop(?:y|ies)", "errata|corrigendum", "public announcement", "letter of offer", "extinguish", "post[- ]buy ?back", "completion of buy ?back", "newspaper", "allotment of bonus", "extension (?:on|of) existing"]
+buy_later_days = 20      # trading days to wait after bad news. In the study, waiting this long removed the loss but gave no gain
+
+[paper]
+# Paper trades. These rules were fixed before the first trade, see docs/paper-trading-plan.md. Changing them later would spoil the test.
+rupees_per_trade = 10000
+costs_percent = 0.4       # buying and selling together
+skip_above_percent = 4    # do not buy a share that is already up more than this from the last close
+least_traded_crore = 5    # leave out shares that trade less than this on an average day
+
+[important]
+# Filings worth an alert when no news feed has the story yet: any "warn" event, an order of this size,
+# or one of these kinds from a Nifty 500 company.
+order_crore = 100
+groups = ["order_win", "acquisition", "restructuring", "agreement", "business"]
+max_age_minutes = 180
+
+[market]
+# Shown as information only. Buying after such days did not beat the Nifty 500 in the study.
+panic_fall_percent = 1.5
+sector_fall_percent = 3.0
+sectors = ["Nifty Bank", "Nifty PSU Bank", "Nifty Pvt Bank", "Nifty Fin Service", "Nifty IT", "Nifty Auto", "Nifty Pharma", "NIFTY HEALTHCARE", "Nifty FMCG", "Nifty Metal", "Nifty Realty", "Nifty Media", "Nifty Energy", "NIFTY OIL AND GAS", "Nifty Infra", "NIFTY CONSR DURBL"]
+
+[recorder]
+keep_awake = true  # stop Windows from sleeping while the recorder runs and the PC is plugged in. The screen can still turn off
+
+[dashboard]
+port = 8750
+seconds_between_updates = 60  # "New update" checks every source, so it waits this long before it can be used again
+versions_kept = 300           # older versions in History are removed. One takes about 0.1 MB
+
+[documents]
+hosts = ["nsearchives.nseindia.com", "nsearchives.nseindia.in"]
+seconds_between_downloads = 1.0
+max_megabytes = 25
+max_pdf_pages = 40
+max_attempts = 4
+keep_files_days = 30
+
+[pairing]
+# The same news is often filed as a PDF and again as XBRL, sometimes hours later
+# (seen on 24 Dec 2026: Bondada Engineering, PDF 11:35 and XBRL 18:36).
+window_minutes = 1440
+
+[health]
+down_after_minutes = 15
+nse_quiet_after_minutes = 30
+news_stale_after_hours = 72  # long enough to cover a weekend
+
+# Topic rules, checked top to bottom; the first match wins.
+# tier: material = could move the price up, risk = likely bad news,
+#       review = vague heading that can hide real news, routine = ignore.
+# A heading that matches nothing is treated as "review", so new topics are never lost.
+[[topics]]
+tier = "routine"
+group = "routine"
+match = ["declaration of nav", "trading window", "record date", "clarification.*financial results", "redemption/payment", "newspaper publication", "shareholders? meeting", "notice of shareholders", "board meeting intimation", "analysts?/", "con\\. call", "noc/no dues", "allotment of securities", "utilization of issue proceeds", "regulation 5[01]", "esop", "movement in units", "interest/principal payment", "symbol change", "change in auditors", "committee meeting", "^appointment", "guarantees/indemnity", "options to purchase", "^awarding of order"]
+
+[[topics]]
+tier = "risk"
+group = "negative"
+match = ["orders? passed", "litigation", "resignation", "cessation", "demise", "breach of covenants", "termination", "default", "fraud", "insolvency"]
+
+[[topics]]
+tier = "risk"
+group = "management"
+match = ["change in (directors?|management)"]
+
+[[topics]]
+tier = "material"
+group = "order_win"
+match = ["bagging"]
+
+[[topics]]
+tier = "material"
+group = "capital"
+match = ["buy ?back", "bonus", "split", "sub-division", "fund raising", "issue of securities", "dividend"]
+
+[[topics]]
+tier = "material"
+group = "takeover"
+match = ["takeover", "open offer"]
+
+[[topics]]
+tier = "material"
+group = "restructuring"
+match = ["amalgamation", "merger", "scheme of arrangement", "slump sale", "sale or disposal", "restructuring", "disinvestment"]
+
+[[topics]]
+tier = "material"
+group = "acquisition"
+match = ["acquisition"]
+
+[[topics]]
+tier = "material"
+group = "agreement"
+match = ["agreements?", "arrangements", "\\bmou\\b", "joint venture"]
+
+[[topics]]
+tier = "material"
+group = "business"
+match = ["capacity addition", "product launch", "commencement of commercial", "approval"]
+
+[[topics]]
+tier = "material"
+group = "results"
+match = ["outcome of board meeting", "^financial results?"]
+
+[[topics]]
+tier = "material"
+group = "rating"
+match = ["credit rating"]
+
+[[topics]]
+tier = "material"
+group = "press_release"
+match = ["press release"]
+
+[[topics]]
+tier = "material"
+group = "unusual_activity"
+match = ["spurt in volume", "price movement", "rumour"]

@@ -1,0 +1,20 @@
+# Keys and passwords
+.env
+.env.*
+!.env.example
+
+# Recorded data and your own share list
+*.db*
+my_shares.json
+*.log
+
+# Python and builds
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+
+.vercel/
+.DS_Store
+Thumbs.db
