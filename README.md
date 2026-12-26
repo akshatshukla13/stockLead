@@ -4,6 +4,17 @@ Catches Indian market news and company filings early, so they can be analysed an
 
 **Built so far: the recorder, a study of past news, the overnight list, paper trades and a dashboard.** It marks potential buys and what not to buy now, and works out on paper whether buying would have paid. It never places an order. It uses no AI, so it costs nothing to run.
 
+[![stockLead demo: the overnight list, the live feed, the market page and what the study found](docs/demo.gif)](docs/demo.mp4)
+
+**[Watch the full demo](docs/demo.mp4)** (52 s, with sound). The app runs only on your own PC, so there is no live site.
+
+- **19 sources** are checked every few minutes and matched to 3,254 listed companies.
+- **Rumour or fact:** each story is compared with the company's own filings.
+- **Tested before trusted:** in 719 past cases, buying good news at the next open lost 0.8% on average against the Nifty 500. So the rules have to prove themselves on paper first.
+- **Built with** Python, SQLite and plain JavaScript.
+
+The companies on the Overnight list and Live feed pages of the demo are made up. The other pages show real data from 24 December 2026. The voice is computer-generated. Nothing here is investment advice.
+
 ## Start it
 
 1. Double-click `start-recorder.cmd` and leave the window open. This collects the data.
